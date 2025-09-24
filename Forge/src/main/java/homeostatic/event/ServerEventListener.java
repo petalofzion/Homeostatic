@@ -90,12 +90,13 @@ public class ServerEventListener {
     @SubscribeEvent
     public static void onStartUsingItem(LivingEntityUseItemEvent.Start event) {
         if (event.getEntity() instanceof Player player) {
-            if (!player.level().isClientSide && event.getItem().getItem() instanceof LeatherFlask) {
+            if (!player.level().isClientSide && event.getItem().getItem() instanceof LeatherFlask flask) {
                 ItemStack holding = event.getItem();
                 int holdingCapacity = (int) Services.PLATFORM.getFluidCapacity(holding);
                 FluidInfo fluidInfo = Services.PLATFORM.getFluidInfo(holding).get();
+                int configuredCapacity = flask.getCapacity(holding);
 
-                if (holdingCapacity != LeatherFlask.LEATHER_FLASK_CAPACITY || fluidInfo.amount() > LeatherFlask.LEATHER_FLASK_CAPACITY ) {
+                if (holdingCapacity != configuredCapacity || fluidInfo.amount() > configuredCapacity) {
                     ItemStack mainHandItem = player.getMainHandItem();
                     ItemStack offhandItem = player.getOffhandItem();
 

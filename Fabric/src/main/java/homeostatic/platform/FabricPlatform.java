@@ -25,7 +25,7 @@ import homeostatic.common.capabilities.IWetness;
 import homeostatic.common.components.HomeostaticComponents;
 import homeostatic.common.fluid.FluidInfo;
 import homeostatic.common.item.IItemStackFluid;
-import homeostatic.common.item.LeatherFlask;
+import homeostatic.common.item.WaterContainerItem;
 import homeostatic.common.temperature.BodyTemperature;
 import homeostatic.common.temperature.EnvironmentData;
 import homeostatic.common.temperature.SubSeason;
@@ -107,8 +107,8 @@ public class FabricPlatform implements IPlatform {
 
     @Override
     public long getFluidCapacity(ItemStack stack) {
-        if (stack.getItem() instanceof LeatherFlask) {
-            return LeatherFlask.LEATHER_FLASK_CAPACITY;
+        if (stack.getItem() instanceof WaterContainerItem container) {
+            return container.getCapacity(stack);
         }
 
         return 0L;

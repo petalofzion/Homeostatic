@@ -49,17 +49,22 @@ public class WaterContainerItem extends Item implements IItemStackFluid {
         return capacity;
     }
 
+    public int getCapacity(@NotNull ItemStack stack) {
+        return DrinkableItemManager.getCapacity(stack).orElse(capacity);
+    }
+
     public int getUses() {
         return uses;
     }
 
-    public int getSingleUse() {
-        return capacity / uses;
+    public int getSingleUse(@NotNull ItemStack stack) {
+        return Math.max(1, getCapacity(stack) / uses);
     }
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        int configuredCapacity = getCapacity(stack);
         BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         BlockPos pos = hitResult.getBlockPos();
         BlockState blockState = level.getBlockState(pos);
@@ -71,20 +76,20 @@ public class WaterContainerItem extends Item implements IItemStackFluid {
         FluidInfo fluidInfo = fluidInfoOptional.get();
         boolean isEmpty = fluidInfo.isEmpty();
 
-        if ((isEmpty || fluidInfo.fluid().isSame(targetFluid)) && fluidInfo.amount() != capacity) {
+        if ((isEmpty || fluidInfo.fluid().isSame(targetFluid)) && fluidInfo.amount() != configuredCapacity) {
             if (targetFluid == Fluids.WATER) {
-                return InteractionResultHolder.success(getFilledItem(stack, player, targetFluid, capacity));
+                return InteractionResultHolder.success(getFilledItem(stack, player, targetFluid, configuredCapacity));
             }
             else if (WaterHelper.getFluidHydration(targetFluid) != null) {
                 if (blockState.getBlock() instanceof BucketPickup bucketPickup) {
                     if (!bucketPickup.pickupBlock(level, pos, blockState).isEmpty()) {
-                        return InteractionResultHolder.success(getFilledItem(stack, player, targetFluid, capacity));
+                        return InteractionResultHolder.success(getFilledItem(stack, player, targetFluid, configuredCapacity));
                     }
                 }
             }
         }
 
-        if (!isEmpty && canDrink(player, fluidInfo)) {
+        if (!isEmpty && canDrink(stack, player, fluidInfo)) {
             return ItemUtils.startUsingInstantly(level, player, hand);
         }
 
@@ -93,7 +98,7 @@ public class WaterContainerItem extends Item implements IItemStackFluid {
 
     @Override
     public @NotNull ItemStack finishUsingItem(ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity) {
-        return Services.PLATFORM.drainFluid(stack, getCapacity() / getUses());
+        return Services.PLATFORM.drainFluid(stack, getCapacity(stack) / getUses());
     }
 
     @Override
@@ -108,7 +113,7 @@ public class WaterContainerItem extends Item implements IItemStackFluid {
             textComponent = Services.PLATFORM.getDisplayName(fluidInfoOptional.get().fluid());
             long amount = fluidInfoOptional.get().amount();
 
-            components.add(Component.translatable(textComponent.getString() + String.format(": %d uses.", amount / getSingleUse()))
+            components.add(Component.translatable(textComponent.getString() + String.format(": %d uses.", amount / getSingleUse(stack)))
                 .setStyle(Style.EMPTY.applyFormat(ChatFormatting.GRAY)));
         }
         else {
@@ -140,8 +145,8 @@ public class WaterContainerItem extends Item implements IItemStackFluid {
         return copy;
     }
 
-    public boolean canDrink(Player player, FluidInfo fluidInfo) {
-        AtomicBoolean canDrink = new AtomicBoolean(WaterHelper.getFluidHydration(fluidInfo.fluid()) != null && fluidInfo.amount() >= getSingleUse());
+    public boolean canDrink(ItemStack stack, Player player, FluidInfo fluidInfo) {
+        AtomicBoolean canDrink = new AtomicBoolean(WaterHelper.getFluidHydration(fluidInfo.fluid()) != null && fluidInfo.amount() >= getSingleUse(stack));
 
         Services.PLATFORM.getWaterCapabilty(player).ifPresent(data -> {
             canDrink.set(canDrink.get() && data.getWaterLevel() < 20);

@@ -1,12 +1,14 @@
 package homeostatic.util;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import homeostatic.Homeostatic;
 import homeostatic.common.fluid.FluidInfo;
+import homeostatic.common.item.WaterContainerItem;
 import homeostatic.platform.Services;
 
 import static technology.roughness.whitenoise.util.ResourceLocationHelper.mcLoc;
@@ -69,7 +71,16 @@ public class ItemStackFluidHelper {
         if (stack.isDamageableItem()) {
             FluidInfo fluidInfo = getFluidInfo(stack);
 
-            if (stack.isDamageableItem()) {
+            if (stack.getItem() instanceof WaterContainerItem container) {
+                int baseCapacity = Math.max(1, container.getCapacity());
+                int configuredCapacity = Math.max(1, container.getCapacity(stack));
+                long amount = Math.min(fluidInfo.amount(), configuredCapacity);
+                double filledRatio = (double) amount / (double) configuredCapacity;
+                int damageValue = baseCapacity - (int) Math.round(filledRatio * baseCapacity);
+
+                stack.setDamageValue(Mth.clamp(damageValue, 0, baseCapacity));
+            }
+            else {
                 stack.setDamageValue(Math.min(stack.getMaxDamage(), stack.getMaxDamage() - (int) fluidInfo.amount()));
             }
         }

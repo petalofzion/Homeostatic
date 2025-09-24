@@ -17,7 +17,9 @@ import homeostatic.common.Hydration;
 
 import static technology.roughness.whitenoise.util.ResourceLocationHelper.mcLoc;
 
-public record DrinkableItem(ResourceLocation loc, int amount, float saturation, int potency, int duration, float chance) {
+public record DrinkableItem(ResourceLocation loc, int amount, float saturation, int potency, int duration, float chance, int capacity) {
+
+    public static final int UNDEFINED_CAPACITY = -1;
 
     public static Hydration getHydration(DrinkableItem item) {
         return new Hydration(item.amount(), item.saturation(), item.potency(), item.duration(), item.chance());
@@ -29,13 +31,16 @@ public record DrinkableItem(ResourceLocation loc, int amount, float saturation, 
         public DrinkableItem deserialize(JsonElement jsonElement, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             JsonObject json = GsonHelper.convertToJsonObject(jsonElement, "data");
 
+            int capacity = json.has("capacity") ? json.get("capacity").getAsInt() : UNDEFINED_CAPACITY;
+
             return new DrinkableItem(
                     mcLoc(json.get("type").getAsString()),
                     json.get("amount").getAsInt(),
                     json.get("saturation").getAsFloat(),
                     json.get("effect_potency").getAsInt(),
                     json.get("effect_duration").getAsInt(),
-                    json.get("effect_chance").getAsFloat()
+                    json.get("effect_chance").getAsFloat(),
+                    capacity
             );
         }
 
@@ -49,6 +54,10 @@ public record DrinkableItem(ResourceLocation loc, int amount, float saturation, 
             json.addProperty("effect_potency", drinkableItem.potency());
             json.addProperty("effect_duration", drinkableItem.duration());
             json.addProperty("effect_chance", drinkableItem.chance());
+
+            if (drinkableItem.capacity() != UNDEFINED_CAPACITY) {
+                json.addProperty("capacity", drinkableItem.capacity());
+            }
 
             return json;
         }

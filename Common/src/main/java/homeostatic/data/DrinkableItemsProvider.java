@@ -1709,7 +1709,11 @@ public class DrinkableItemsProvider implements DataProvider {
     }
 
     protected void add(ResourceLocation loc, int amount, float saturation, int potency, int duration, float chance) {
-        DRINKABLE_ITEMS.put(loc, new DrinkableItem(loc, amount, saturation, potency, duration, chance));
+        add(loc, amount, saturation, potency, duration, chance, DrinkableItem.UNDEFINED_CAPACITY);
+    }
+
+    protected void add(ResourceLocation loc, int amount, float saturation, int potency, int duration, float chance, int capacity) {
+        DRINKABLE_ITEMS.put(loc, new DrinkableItem(loc, amount, saturation, potency, duration, chance, capacity));
     }
 
     protected void addDrink(ResourceLocation loc) {
