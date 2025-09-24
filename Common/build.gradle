@@ -17,14 +17,28 @@ dependencies {
     compileOnly "vazkii.patchouli:Patchouli-xplat:${patchouli_version}-SNAPSHOT"
 
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.2'
 }
 
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
 }
 
+sourceSets {
+    test {
+        java.srcDir 'src/test/java'
+        resources.srcDir 'src/test/resources'
+    }
+}
+
 processResources {
     filesMatching("pack.mcmeta") {
         expand 'mod_name': project.mod_name
     }
+}
+
+test {
+    useJUnitPlatform()
 }
