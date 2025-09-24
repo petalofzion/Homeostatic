@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import homeostatic.common.fluid.FluidInfo;
 import homeostatic.common.fluid.HomeostaticFluids;
 import homeostatic.common.item.HomeostaticItems;
-import homeostatic.common.item.LeatherFlask;
+import homeostatic.common.item.WaterContainerItem;
 import homeostatic.platform.Services;
 
 public class PurifiedLeatherFlask extends CustomRecipe {
@@ -65,7 +65,7 @@ public class PurifiedLeatherFlask extends CustomRecipe {
             if (ingredient.is(HomeostaticItems.WATER_FILTER)) {
                 filter = ingredient;
             }
-            else if (ingredient.getItem() instanceof LeatherFlask) {
+            else if (ingredient.getItem() instanceof WaterContainerItem) {
                 FluidInfo fluidInfo = Services.PLATFORM.getFluidInfo(ingredient).get();
 
                 if (fluidInfo.amount() > 0) {

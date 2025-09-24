@@ -229,6 +229,7 @@ public class ConfigHandler {
         public final WhiteNoiseConfigSpec.BooleanValue requireThermometer;
         public final WhiteNoiseConfigSpec.DoubleValue randomWaterLoss;
         public final WhiteNoiseConfigSpec.DoubleValue radiationReductionPercent;
+        public final WhiteNoiseConfigSpec.IntValue purifiedWaterBottleStackSize;
 
         Common(WhiteNoiseConfigSpec.Builder builder) {
             debugEnabled = builder
@@ -250,6 +251,10 @@ public class ConfigHandler {
             radiationReductionPercent = builder
                 .comment("Percentage of radiation reduced when 'Radiation Protection' is added to an armor piece. For example, 0.25 with four pieces will be 100%. 1.0 will be 100% for one piece. Default gives 80% for four pieces.")
                 .defineInRange("radiationReductionPercent", 0.2, 0.1, 1.0);
+
+            purifiedWaterBottleStackSize = builder
+                .comment("Maximum stack size for purified water bottles.")
+                .defineInRange("purifiedWaterBottleStackSize", 64, 1, 64);
 
         }
 
@@ -275,6 +280,10 @@ public class ConfigHandler {
             double reduction = COMMON.radiationReductionPercent.get();
 
             return (float) reduction;
+        }
+
+        public static int getPurifiedWaterBottleStackSize() {
+            return COMMON.purifiedWaterBottleStackSize.get();
         }
 
     }
