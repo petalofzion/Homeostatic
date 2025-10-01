@@ -30,7 +30,7 @@ public class SmokingPurifiedLeatherFlask extends SmokingRecipe implements IWater
 
     @Override
     public boolean matches(@NotNull Container container, @NotNull Level level) {
-        return matches(container, 1L);
+        return this.ingredient.test(container.getItem(0)) && matches(container, 1L);
     }
 
     @Override
